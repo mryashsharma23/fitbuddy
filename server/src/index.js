@@ -5,7 +5,7 @@ const cors = require("cors");
 const helmet = require("helmet");
 const morgan = require("morgan");
 const mongoose = require("mongoose");
-const setupSocket = require("./Socket");
+const setupSocket = require("./socket");
 
 const app = express();
 

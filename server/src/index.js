@@ -22,6 +22,8 @@ app.get("/api/health", (req, res) =>
   res.json({ status: "ok", app: "FITBUDDY" }),
 );
 app.use("/api/auth", require("./routes/auth"));
+app.use("/api/workouts", require("./routes/workouts"));
+app.use("/api/stats", require("./routes/stats"));
 
 const server = http.createServer(app);
 setupSocket(server, allowedOrigins);

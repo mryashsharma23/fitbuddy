@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { PoseLandmarker, FilesetResolver, DrawingUtils } from "@mediapipe/tasks-vision";
 import { QRCodeSVG } from "qrcode.react";
+import api from "../api";
 import { SquatAnalyzer } from "../pose/squat";
 import { useVoice } from "../hooks/useVoice";
 import { usePhoneLink } from "../hooks/usePhoneLink";
@@ -34,6 +35,30 @@ function readableError(err) {
     return err?.message || "Something went wrong. Please try again.";
 }
 
+function resultMessage(res) {
+    const s = res.stats;
+    const goalLeft = Math.max(0, Math.ceil(s.today.goalMinutes - s.today.minutes));
+    const restoreLeft = Math.max(0, Math.ceil(s.today.restoreMinutes - s.today.minutes));
+    switch (res.result) {
+        case "level_up":
+            return `🎉 Level up! You are now ${s.levelName}!`;
+        case "restored":
+            return `✅ Streak restored! Current streak: ${s.streak.current} days`;
+        case "streak_reset":
+            return `Your old streak ended, but a new one starts today. Streak: ${s.streak.current} day`;
+        case "counted":
+            return `✅ Today's goal complete! Streak: ${s.streak.current} days`;
+        case "already_counted":
+            return "Today's goal was already complete. Extra points added!";
+        case "restore_needed":
+            return `Your streak is frozen. Exercise ${s.today.restoreMinutes} minutes in total today to restore it (${restoreLeft} min to go).`;
+        case "not_enough_minutes":
+            return `${goalLeft} more minute(s) of exercise to complete today's ${s.today.goalMinutes}-minute goal.`;
+        default:
+            return "";
+    }
+}
+
 export default function Workout() {
     const videoRef = useRef(null);
     const canvasRef = useRef(null);
@@ -49,6 +74,7 @@ export default function Workout() {
     const statsAtRef = useRef(0);
     const holdUntilRef = useRef(0);
     const metricsRef = useRef({ angle: 0, lean: 0 });
+    const savingRef = useRef(false);
 
     const [status, setStatus] = useState("idle"); // idle | loading | running
     const [error, setError] = useState("");
@@ -56,6 +82,7 @@ export default function Workout() {
     const [feedback, setFeedback] = useState("");
     const [stats, setStats] = useState({ reps: 0, accuracy: 0, seconds: 0, angle: 0, lean: 0 });
     const [summary, setSummary] = useState(null);
+    const [save, setSave] = useState({ state: "idle", data: null, message: "" }); // idle | saving | saved | error | short
 
     const { speak, enabled, setEnabled, stop: stopVoice } = useVoice();
     const speakRef = useRef(speak);
@@ -193,9 +220,39 @@ export default function Workout() {
         rafRef.current = requestAnimationFrame(loop);
     };
 
+    const saveSession = async (s) => {
+        if (savingRef.current) return;
+        if (s.seconds < 20) {
+            setSave({ state: "short", data: null, message: "" });
+            return;
+        }
+        savingRef.current = true;
+        setSave({ state: "saving", data: null, message: "" });
+        try {
+            const res = await api.post("/workouts", {
+                exercise: "squat",
+                seconds: s.seconds,
+                reps: s.reps,
+                accuracy: s.accuracy,
+            });
+            setSave({ state: "saved", data: res.data, message: "" });
+        } catch (err) {
+            setSave({
+                state: "error",
+                data: null,
+                message:
+                    err.response?.data?.message ||
+                    "Could not save. The server may be waking up, wait a few seconds and tap Retry.",
+            });
+        } finally {
+            savingRef.current = false;
+        }
+    };
+
     const start = async () => {
         setError("");
         setSummary(null);
+        setSave({ state: "idle", data: null, message: "" });
         setStatus("loading");
         try {
             if (source === "device" && !navigator.mediaDevices?.getUserMedia) {
@@ -241,13 +298,15 @@ export default function Workout() {
         stopCamera(); // phone stream is not touched here, it stays connected
         stopVoice();
         const a = analyzerRef.current;
-        setSummary({
+        const s = {
             reps: a.reps,
             goodReps: a.goodReps,
             accuracy: a.accuracy,
             seconds: Math.floor(visibleMsRef.current / 1000),
-        });
+        };
+        setSummary(s);
         setStatus("idle");
+        saveSession(s);
     };
 
     const flip = async () => {
@@ -363,7 +422,7 @@ export default function Workout() {
 
                 <div className="row">
                     {status === "running" ? (
-                        <button className="danger" onClick={stop}>Stop</button>
+                        <button className="danger" onClick={stop}>Stop and save</button>
                     ) : (
                         <button
                             onClick={start}
@@ -386,8 +445,34 @@ export default function Workout() {
                     <h3>Session summary</h3>
                     <p className="muted">
                         {summary.reps} reps ({summary.goodReps} with perfect form) · {summary.accuracy}% accuracy ·{" "}
-                        {summary.seconds}s active. Saving to your account comes in Step 3.
+                        {summary.seconds}s active
                     </p>
+
+                    {save.state === "saving" && <p className="muted">Saving your workout...</p>}
+
+                    {save.state === "short" && (
+                        <p className="muted">
+                            Workouts shorter than 20 seconds of exercise are not saved. Keep going next time!
+                        </p>
+                    )}
+
+                    {save.state === "error" && (
+                        <>
+                            <div className="error">{save.message}</div>
+                            <button onClick={() => saveSession(summary)}>Retry save</button>
+                        </>
+                    )}
+
+                    {save.state === "saved" && save.data && (
+                        <>
+                            <div className="feedback">{resultMessage(save.data) || "Workout saved ✅"}</div>
+                            <p className="muted">
+                                +{save.data.points} fit score · Total {save.data.stats.fitScore} · Today{" "}
+                                {save.data.stats.today.minutes} / {save.data.stats.today.goalMinutes} min
+                            </p>
+                            <Link className="btn" to="/">Go to dashboard</Link>
+                        </>
+                    )}
                 </div>
             )}
 
@@ -398,7 +483,8 @@ export default function Workout() {
                     2. Keep your whole body in view, from head to ankles.<br />
                     3. Use good light, and keep the camera at hip height.<br />
                     4. Laptop camera not working? Choose <b>Use my phone as camera</b> and scan the QR code.<br />
-                    5. Using FITBUDDY directly on your phone? Just tap Start, and use "Flip camera" for the back camera.
+                    5. Using FITBUDDY directly on your phone? Just tap Start, and use "Flip camera" for the back camera.<br />
+                    6. Press <b>Stop and save</b> when you finish, or your workout will not be saved.
                 </p>
             </div>
         </div>

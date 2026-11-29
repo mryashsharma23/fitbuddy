@@ -5,6 +5,8 @@ import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import Workout from "./pages/Workout";
 import PhoneCamera from "./pages/PhoneCamera";
+import Profile from "./pages/Profile";
+import Plans from "./pages/Plans";
 
 function Protected({ children }) {
   const { user, loading } = useAuth();
@@ -21,6 +23,8 @@ export default function App() {
       <Route path="*" element={<Navigate to="/" replace />} />
       <Route path="/workout" element={<Protected><Workout /></Protected>} />
       <Route path="/camera/:code" element={<PhoneCamera />} />
+      <Route path="/profile" element={<Protected><Profile /></Protected>} />
+      <Route path="/plans" element={<Protected><Plans /></Protected>} />
     </Routes>
   );
 }

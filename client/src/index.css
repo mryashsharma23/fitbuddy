@@ -320,3 +320,72 @@ button.danger {
   color: #64748b;
   font-size: 11px;
 }
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.form-grid label,
+.card>label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  color: #94a3b8;
+}
+
+.check {
+  flex-direction: row !important;
+  align-items: flex-start;
+  gap: 10px !important;
+  color: #e2e8f0 !important;
+}
+
+.check input {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+}
+
+.banner.info {
+  background: #172554;
+  color: #bfdbfe;
+}
+
+.tabs,
+.day-btns {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.tab {
+  flex: 1;
+  background: #1e293b;
+  color: #94a3b8;
+  border: 1px solid #334155;
+  padding: 10px;
+}
+
+.tab.on {
+  background: #22c55e;
+  color: #052e16;
+  border-color: #22c55e;
+}
+
+.meal {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 0;
+  border-top: 1px solid #334155;
+}
+
+.ghost-btn {
+  background: transparent;
+  color: #e2e8f0;
+  border: 1px solid #334155;
+}

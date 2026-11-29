@@ -24,6 +24,8 @@ app.get("/api/health", (req, res) =>
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/workouts", require("./routes/workouts"));
 app.use("/api/stats", require("./routes/stats"));
+app.use("/api/profile", require("./routes/profile"));
+app.use("/api/plans", require("./routes/plans"));
 
 const server = http.createServer(app);
 setupSocket(server, allowedOrigins);

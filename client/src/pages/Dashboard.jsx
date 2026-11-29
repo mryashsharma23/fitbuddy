@@ -85,14 +85,25 @@ export default function Dashboard() {
                     </div>
 
                     {stats.levelProgress ? (
-                        <div className="card">
-                            <h3>Road to {stats.nextLevelName}</h3>
-                            <Bar value={stats.levelProgress.streakDays} max={stats.levelProgress.requiredDays} />
-                            <p className="muted">
-                                Streak {stats.levelProgress.streakDays} / {stats.levelProgress.requiredDays} days · Average
-                                accuracy {stats.levelProgress.avgAccuracy}% (need {stats.levelProgress.requiredAccuracy}%)
-                            </p>
-                        </div>
+                        <>
+                            <div className="card">
+                                <h3>Road to {stats.nextLevelName}</h3>
+                                <Bar value={stats.levelProgress.streakDays} max={stats.levelProgress.requiredDays} />
+                                <p className="muted">
+                                    Streak {stats.levelProgress.streakDays} / {stats.levelProgress.requiredDays} days · Average
+                                    accuracy {stats.levelProgress.avgAccuracy}% (need {stats.levelProgress.requiredAccuracy}%)
+                                </p>
+                            </div>
+
+                            <div className="card">
+                                <h3>Your plans</h3>
+                                <p className="muted">A diet plan and workout plan made for your body and goal.</p>
+                                <div className="row">
+                                    <Link className="btn" to="/plans" style={{ flex: 1 }}>My plans</Link>
+                                    <Link className="btn ghost-btn" to="/profile" style={{ flex: 1 }}>Fit profile</Link>
+                                </div>
+                            </div>
+                        </>
                     ) : (
                         <div className="card"><h3>Legendary reached 🏆</h3></div>
                     )}

@@ -7,6 +7,8 @@ import Workout from "./pages/Workout";
 import PhoneCamera from "./pages/PhoneCamera";
 import Profile from "./pages/Profile";
 import Plans from "./pages/Plans";
+import PublicProfile from "./pages/PublicProfile";
+import People from "./pages/People";
 
 function Protected({ children }) {
   const { user, loading } = useAuth();
@@ -25,6 +27,8 @@ export default function App() {
       <Route path="/camera/:code" element={<PhoneCamera />} />
       <Route path="/profile" element={<Protected><Profile /></Protected>} />
       <Route path="/plans" element={<Protected><Plans /></Protected>} />
+      <Route path="/u/:id" element={<Protected><PublicProfile /></Protected>} />
+      <Route path="/people" element={<Protected><People /></Protected>} />
     </Routes>
   );
 }

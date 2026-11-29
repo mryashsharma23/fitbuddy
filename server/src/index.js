@@ -26,6 +26,7 @@ app.use("/api/workouts", require("./routes/workouts"));
 app.use("/api/stats", require("./routes/stats"));
 app.use("/api/profile", require("./routes/profile"));
 app.use("/api/plans", require("./routes/plans"));
+app.use("/api/users", require("./routes/users"));
 
 const server = http.createServer(app);
 setupSocket(server, allowedOrigins);

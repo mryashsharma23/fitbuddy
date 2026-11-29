@@ -96,6 +96,15 @@ export default function Dashboard() {
                             </div>
 
                             <div className="card">
+                                <h3>Community</h3>
+                                <p className="muted">See your public fit profile, set your privacy, and find friends.</p>
+                                <div className="row">
+                                    <Link className="btn" to={`/u/${user.id}`} style={{ flex: 1 }}>My profile</Link>
+                                    <Link className="btn ghost-btn" to="/people" style={{ flex: 1 }}>Find people</Link>
+                                </div>
+                            </div>
+
+                            <div className="card">
                                 <h3>Your plans</h3>
                                 <p className="muted">A diet plan and workout plan made for your body and goal.</p>
                                 <div className="row">

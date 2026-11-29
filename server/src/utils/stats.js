@@ -1,4 +1,4 @@
-const WorkoutSession = require("../models/Workoutsession");
+const WorkoutSession = require("../models/WorkoutSession");
 const { LEVEL_NAMES, STAGES } = require("./levels");
 const { getStreakStatus, dayDiff } = require("./streak");
 const { todayStr, shiftDate } = require("./date");

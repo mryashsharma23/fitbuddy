@@ -1,6 +1,6 @@
 const router = require("express").Router();
 const auth = require("../middleware/auth");
-const WorkoutSession = require("../models/Workoutsession");
+const WorkoutSession = require("../models/WorkoutSession");
 const { recordDay } = require("../utils/streak");
 const { todayStr } = require("../utils/date");
 const { buildStats, getTodayTotals } = require("../utils/stats");

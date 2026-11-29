@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import api from "../api";
-import ProgressChart from "../Components/ProgressChart";
+import ProgressChart from "../components/ProgressChart";
 
 const CATEGORY_LABEL = {
     school: "School student",
